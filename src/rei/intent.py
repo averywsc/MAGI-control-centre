@@ -4,8 +4,9 @@ from difflib import SequenceMatcher
 
 def clean(text):
     text = text.lower().replace("’","'").strip(" .!?,\n")
+    text = re.sub(r"^(?:yo|hey|hi|hello|okay|ok)[,!. ]+","",text)
     text = re.sub(r"^(?:hey[, ]+)?(?:rei|ray|re[iy]|rae|r[eé]i)\b[, ]*", "", text)
-    text = re.sub(r"^(?:(?:please|can you|could you|would you|will you|i want you to)\s+)+","",text)
+    text = re.sub(r"^(?:(?:please|(?:can|could|would|will) (?:you|u)|i want you to)[, ]+)+","",text)
     text=re.sub(r"\s*,?\s+please$","",text)
     return re.sub(r"\s+"," ",text).strip(" .!?,")
 
@@ -27,7 +28,17 @@ def theme_name(t):
     return None
 
 def plan(text):
+    original=text.lower().strip()
     text=clean(text)
+    # Questions about our own controls must not be answered from OCR or generated guesses.
+    if re.search(r"\b(?:admin(?:istrator)?(?: privileges| rights| access| control| mode)?|elevated|elevation)\b",text) and (
+        re.match(r"^(?:do (?:you|u)|are (?:you|u)|does (?:rei|magi)|is (?:rei|magi)|how (?:can|do|to)|what (?:access|permissions)|give (?:rei|magi|you)|enable admin|run as admin|why (?:can|don))\b",text)
+        or re.fullmatch(r"(?:have |get |enable |check |show )?(?:admin(?:istrator)?|elevated)(?: status| access| mode| rights| privileges| control)?",text)):
+        return [('access',None)]
+    if re.fullmatch(r"(?:(?:are (?:you|u) able to|do (?:you|u) have (?:permission|the ability) to) )?(?:open|launch|run) (?:an? |my |any )?(?:apps?|programs?|applications?)(?: directly)?",text) and (text!='open apps' or re.search(r'\b(?:can|could) (?:you|u)\b',original)):
+        return [('capabilities',None)]
+    if re.fullmatch(r"(?:why (?:can't|can t|cannot|won't|didn't|don't) (?:you|u|rei|magi)|how (?:can|do) (?:you|u|rei|magi)) (?:open|launch|run) .+",text):
+        return [('capabilities',None)]
     if re.search(r"\b(don't|do not|never|should i|how (?:to|can i|do i|would i))\b",text):return [('ask',text)]
     if text.startswith(('search ','find ','look for ')) and not re.search(r'\band then\b',text):return [parse(text)]
     parts=re.split(r"\s*(?:,? (?:and then|then|also)\s+|;\s*|\s+and\s+(?=(?:set|open|play|pause|turn|switch|mute|unmute|dim|start|skip|find|lock|show|minimi[sz]e|search|clear|snap|lower|raise|close)\b))",text)
@@ -38,6 +49,8 @@ def parse(text):
     has=lambda pattern: re.search(pattern,t,re.I)
     if has(r"\b(don't|do not|never|should i|how (?:to|can|do|would)|why (?:did|is|does))\b") and 'screen' not in t:
         return ('ask',text)
+    if t in ('choose a program','browse for an app','browse for a program','open program picker','run a program from disk'):
+        return ('picker',None)
     if has(r"^(?:what(?:'s| is| apps? (?:are|is))|which apps? (?:are|is)|list(?: my)?(?: running| open)? apps|show(?: my)?(?: running| open)? apps).*(?:running|open|apps)$|^(?:running|open) apps$"):return ('running',None)
     if has(r"^(?:close|quit|exit) (?!.*(?:background|heavy|distracting|memory|apps|bloat))(.+)"):return ('close',t.split(' ',1)[1])
     if has(r"^(?:read|explain|what|summari[sz]e|tell me|describe|help|check|why|look|interpret|analyse|analyze)\b") and has(r"(my screen|on (?:the |this )?screen|what i(?:'m| am) looking at|this error|read (?:the |this )?screen|summari[sz]e (?:this|what i see)|what am i looking at)") and not has(r'^(?:clear|dim|brighten|lock|set|lower|raise|turn)\b'):
@@ -89,7 +102,7 @@ def parse(text):
             name=re.sub(r"\b(set|make|adjust|change|by|the|my|increase|raise|lower|reduce|decrease|turn|mute|unmute|down|up|audio|system|computer|master|laptop|volume|sound|for|of|to|on|please|quieter|louder|percent|\d+)\b|%|'s"," ",t)
             name=" ".join(name.split())
             return ('volume',{'app':name,'value':value})
-    m=has(r"^(?:open(?: up)?|launch|start|run|bring up|pull up|go to|switch to) (?:the |my )?(.+?)(?: app| application| for me)?$")
+    m=has(r"^(?:open(?: up)?|launch|start|run|bring up|pull up|go to|switch to) (?:the |my )?(.+?)(?: app| application)?(?: for me)?$")
     if m:return ('open',m[1].removesuffix(' folder'))
     return ('ask',text)
 

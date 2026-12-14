@@ -18,6 +18,17 @@ class Entry {
     +" QA"
 #endif
     );
+    public static string adminPreference=Path.Combine(root,"ask-for-admin.flag");
+    public static bool IsAdmin(){
+        using(var identity=System.Security.Principal.WindowsIdentity.GetCurrent())
+            return new System.Security.Principal.WindowsPrincipal(identity).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    }
+    public static bool RequestAdmin(){
+        try{
+            using(var child=Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--admin-restart"){UseShellExecute=true,Verb="runas"}))
+                return child!=null;
+        }catch(System.ComponentModel.Win32Exception){return false;}
+    }
     public static string libs=Path.Combine(root,"1.0.4370.26");
     public static byte[] Asset(string name){using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream(name)) using(var ms=new MemoryStream()){s.CopyTo(ms);return ms.ToArray();}}
     [DllImport("user32.dll")] static extern bool SetProcessDpiAwarenessContext(IntPtr v);
@@ -28,6 +39,11 @@ class Entry {
                 bool restart=Array.IndexOf(Environment.GetCommandLineArgs(),"--admin-restart")>=0;
                 bool owned;try{owned=only.WaitOne(restart?15000:0);}catch(System.Threading.AbandonedMutexException){owned=true;}
                 if(!owned){foreach(var p in Process.GetProcessesByName(Process.GetCurrentProcess().ProcessName)) if(p.MainWindowHandle!=IntPtr.Zero){if(IsIconic(p.MainWindowHandle)) ShowWindow(p.MainWindowHandle,9);SetForegroundWindow(p.MainWindowHandle);}return;}
+#if !QA
+                // The child waits for this instance to return and release the mutex.
+                // Declining the Windows prompt opens a normal session without retrying.
+                if(!restart&&!IsAdmin()&&File.Exists(adminPreference)&&RequestAdmin())return;
+#endif
                 Directory.CreateDirectory(libs);
                 foreach(string dll in new[]{"Microsoft.Web.WebView2.Core.dll","Microsoft.Web.WebView2.WinForms.dll","WebView2Loader.dll","LICENSE.txt","NOTICE.txt","Shippori-OFL.txt","dm-sans-OFL.txt","newsreader-OFL.txt"}){
                     var bytes=Asset(dll);var dest=Path.Combine(libs,dll);
@@ -45,7 +61,7 @@ class Entry {
     static void Run(){Application.Run(new PanelWindow());}
 }
 partial class PanelWindow : Form{
-    static readonly bool elevated=new System.Security.Principal.WindowsPrincipal(System.Security.Principal.WindowsIdentity.GetCurrent()).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+    static readonly bool elevated=Entry.IsAdmin();
     WebView2 web=new WebView2();
     Timer pulse=new Timer{Interval=1500},writeDelay=new Timer{Interval=220};
     string path=Path.Combine(Entry.root,"console.json");
@@ -118,7 +134,7 @@ partial class PanelWindow : Form{
             var m=new Meter();
             pulse.Tick+=(s,e)=>{try{Send(m.Read());}catch{}};
             c.NavigationCompleted+=(s,e)=>{
-                Send(new{load=state,admin=elevated,user=Environment.UserName,links=Names(),mode=large?"max":"window",machine=Environment.MachineName,cores=Environment.ProcessorCount});
+                Send(new{load=state,admin=elevated,askAdmin=File.Exists(Entry.adminPreference),user=Environment.UserName,links=Names(),mode=large?"max":"window",machine=Environment.MachineName,cores=Environment.ProcessorCount});
                 Send(m.Read());pulse.Start();FileFolders();StartEngine();StartRei();
 #if QA
                 Test();
@@ -150,15 +166,26 @@ partial class PanelWindow : Form{
             switch(msg){
                 case "close":Close();return;
 #if !QA
+                case "toggleAdminPrompt":
+                    if(File.Exists(Entry.adminPreference))File.Delete(Entry.adminPreference);
+                    else File.WriteAllText(Entry.adminPreference,"Ask Windows for administrator access at launch.");
+                    Send(new{askAdmin=File.Exists(Entry.adminPreference)});
+                    return;
+                case "chooseProgram":
+                    using(var dialog=new OpenFileDialog{Title="Choose a program to open",Filter="Windows programs|*.exe",CheckFileExists=true,DereferenceLinks=false,RestoreDirectory=true}){
+                        if(dialog.ShowDialog(this)!=DialogResult.OK)return;
+                        string program=Path.GetFullPath(dialog.FileName);
+                        if(!String.Equals(Path.GetExtension(program),".exe",StringComparison.OrdinalIgnoreCase)||!File.Exists(program))return;
+                        if(elevated&&MessageBox.Show(this,"Open this program as administrator?\n\n"+program,"Review program",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
+                        Process.Start(new ProcessStartInfo(program){UseShellExecute=true,WorkingDirectory=Path.GetDirectoryName(program)});
+                    }
+                    return;
                 case "admin":
                     if(elevated)return;
                     if(MessageBox.Show(this,"Restart MAGI as administrator? Its assistant and desktop controls will have elevated access until you close MAGI. Only approve if you trust this installation.","Administrator access",MessageBoxButtons.YesNo,MessageBoxIcon.Warning,MessageBoxDefaultButton.Button2)!=DialogResult.Yes)return;
                     if(writeDelay.Enabled)Save();
-                    try{
-                        using(var child=Process.Start(new ProcessStartInfo(Application.ExecutablePath,"--admin-restart"){UseShellExecute=true,Verb="runas"})){
-                            if(child!=null)Close();
-                        }
-                    }catch(System.ComponentModel.Win32Exception){Send(new{error="Administrator access was not enabled."});}
+                    if(Entry.RequestAdmin())Close();
+                    else Send(new{error="Administrator access was not enabled."});
                     return;
                 case "deviceManager":Process.Start(Path.Combine(Environment.SystemDirectory,"mmc.exe"),"devmgmt.msc");return;
                 case "services":Process.Start(Path.Combine(Environment.SystemDirectory,"mmc.exe"),"services.msc");return;
@@ -196,7 +223,14 @@ partial class PanelWindow : Form{
             var file=Path.Combine(Application.StartupPath,"qa.js");
             if(File.Exists(file)){
                 int id=0;foreach(var line in File.ReadAllLines(file)){
-                    if(line=="%glass")await CheckGlass();else if(line.StartsWith("!"))await System.Threading.Tasks.Task.Delay(int.Parse(line.Substring(1)));else if(line.StartsWith("#"))await CaptureScreen(line.Substring(1));
+                    if(line.StartsWith("?")){
+                        var timeout=Stopwatch.StartNew();
+                        while(await c.ExecuteScriptAsync(line.Substring(1))!="true"){
+                            if(timeout.ElapsedMilliseconds>=12000)throw new TimeoutException("QA timed out waiting for "+line);
+                            await System.Threading.Tasks.Task.Delay(150);
+                        }
+                    }
+                    else if(line=="%glass")await CheckGlass();else if(line.StartsWith("!"))await System.Threading.Tasks.Task.Delay(int.Parse(line.Substring(1)));else if(line.StartsWith("#"))await CaptureScreen(line.Substring(1));
                     else if(line.StartsWith("@")){var a=line.Substring(1).Split(' ');Size=new Size(int.Parse(a[0]),int.Parse(a[1]));}
                     else{var v=await c.ExecuteScriptAsync(line);File.AppendAllText("qa.log",id+" "+v+"\n");await System.Threading.Tasks.Task.Delay(140);}
                     id++;

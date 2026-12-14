@@ -408,6 +408,12 @@ document.addEventListener('keydown',e=>{
 });
 window.chrome.webview.addEventListener('message',({data:m})=>{
  if('eligible'in m)window.testEligible=m.eligible;
+ if('askAdmin'in m&&!('load'in m)){
+  meta.askAdmin=m.askAdmin;
+  const button=$('adminPrompt');
+  if(button){button.textContent=m.askAdmin?'On':'Off';button.setAttribute('aria-pressed',String(m.askAdmin))}
+  toast(m.askAdmin?'Windows will ask for admin access when MAGI opens.':'MAGI will open normally next time.')
+ }
  if('load'in m){meta=m;Object.assign(data,JSON.parse(m.load));loaded=true;if(!data.cornerGlass){data.effect='blur';data.cornerGlass=true;save()}post('corner '+(data.corner||'br'));post('zoom '+(data.zoom||100));post('clarity '+(data.clarity||77));$('note').value=data.note;prefs();drawTimers();tick()}
  if(m.links){links=m.links;shortcuts()}
  if(m.mode){mode=m.mode;$('resize').hidden=mode!=='window';$('windows').hidden=mode==='full';q.placeholder=mode==='side'?'Search your files…':'Search your files…'}

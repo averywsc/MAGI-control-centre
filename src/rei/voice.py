@@ -70,7 +70,7 @@ def whisper():
 def transcribe(samples):
     if len(samples)<3500:return ''
     segments,_=whisper().transcribe(samples,language='en',beam_size=2,condition_on_previous_text=False,
-                                    initial_prompt='Rei, MAGI, Evangelion, NERV Tactical, Tokyo Glass, Liquid Glass, Discord, Spotify, VS Code.')
+                                    initial_prompt='Rei, MAGI, Evangelion, NERV Tactical, Tokyo Glass, Liquid Glass, Apple Music, Discord, Spotify, VS Code, GitHub Desktop.')
     return ' '.join(seg.text.strip() for seg in segments).strip()
 
 @lru_cache(maxsize=1)

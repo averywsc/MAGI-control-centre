@@ -3,8 +3,9 @@ switchTheme('glass');data.screen=true;data.effect='blur';data.zoom=100;zoomBy(0)
 !1800
 window.qa.fonts=['800 18px Shippori','500 18px "DM Sans"','490 48px Newsreader','italic 460 48px Newsreader'].every(f=>document.fonts.check(f));check('home')
 #home
+?ready && engine && !idx.indexing && idx.smart>0
 ask('search my files for travel budget')
-!3900
+?!!document.querySelector('.filename b') && !running
 window.qa.search=document.querySelector('.filename b')?.textContent==='yellow.txt';check('files')
 #matches
 stopping();go('clean')
@@ -91,7 +92,7 @@ go('home');switchTheme('nerv');
 !480
 openPane('settings');qa.preferences=!!$('speechRate')&&!!$('vision')&&!!$('settingsZoom')&&!!$('glassEffect')
 #preferences
-dismiss();openPane('admin');qa.admin=!!content.querySelector('[data-do="deviceManager"]');dismiss()
+dismiss();openPane('admin');qa.admin=!!content.querySelector('[data-do="deviceManager"]')&&!!$('adminPrompt')&&!!content.querySelector('[data-do="chooseProgram"]');dismiss()
 $('modes').click();qa.routines=content.querySelectorAll('.routine').length===4
 #routines
 dismiss();confirmRei({mode:'focus',items:[{id:'12',name:'Example',memory:222}]});qa.confirm=content.querySelectorAll('input:checked').length===0

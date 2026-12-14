@@ -109,7 +109,21 @@ class Router:
         if not 0<=index<len(options):raise Cancelled()
         return options[index]
 
+    def approve(self,command):
+        grant=self.request('confirm',60,mode='elevated',items=[],command=command)
+        if not grant.get('accepted'):raise Cancelled()
+        self.send('approved')
+
     def dispatch(self,name,arg):
+        if name=='access':
+            if os.environ.get('MAGI_ADMIN')=='1':
+                return 'MAGI and Rei are running as administrator. I ask before elevated actions. You do not need a separate login.'
+            return 'MAGI is running with standard access. For administrator access, open Settings, then Administrator tools and select Restart as administrator. Approve the Windows prompt.'
+        if name=='capabilities':
+            return 'I can open installed apps. Say “Open Apple Music” or “Open Calculator”. If an app is missing, say “Choose a program” to browse for it.'
+        if name=='picker':
+            self.ui('tool','chooseProgram')
+            return 'Choose the program you want to open.'
         if name in ('ask','screen'):
             text=None
             if name=='screen' and not self.screen:raise ValueError('Turn on screen context with the eye button first.')
@@ -130,10 +144,9 @@ class Router:
         if name=='running':
             names=list(dict.fromkeys(apps.friendly(row['name']) for row in win.windows()))
             return 'Open apps include '+', '.join(names[:14])+'.' if names else 'I couldn’t find other open windows.'
-        if os.environ.get('MAGI_ADMIN')=='1' and name in ('open','volume','brightness','desktop','snap','windows','media') and arg!='title':
-            grant=self.request('confirm',60,mode='elevated',items=[],command=self.last_command)
-            if not grant.get('accepted'):raise Cancelled()
-            self.send('approved')
+        elevated=os.environ.get('MAGI_ADMIN')=='1'
+        if elevated and name in ('volume','brightness','desktop','snap','windows','media') and arg!='title':
+            self.approve(self.last_command)
         if name in ('routine','close','lock','restore'):
             mode=arg if name=='routine' else name
             items=win.windows() if mode in ('close','focus','gaming') else []
@@ -163,6 +176,7 @@ class Router:
         if name=='open':
             panel={'device manager':'deviceManager','services':'services','resource monitor':'resourceMonitor'}.get(arg)
             if panel:
+                if elevated:self.approve('Open '+arg)
                 self.ui('tool',panel)
                 return 'Opening '+arg+'.'
             page={'home':'home','my tools':'tools','tools':'tools','performance':'speed','clean up':'clean',
@@ -170,7 +184,8 @@ class Router:
             if page:
                 self.ui('page',page)
                 return 'Opened '+arg+'.'
-            return win.launch(arg,self.choose,self.shortcuts,lambda index:self.ui('launch',index))
+            approve=(lambda label:self.approve('Open '+label)) if elevated else None
+            return win.launch(arg,self.choose,self.shortcuts,lambda index:self.ui('launch',index),approve)
         if name in ['search','large','scan','stats','theme','timer']:
             self.ui(name,arg)
             return {'search':'Showing file matches.','large':'Showing your largest files.',

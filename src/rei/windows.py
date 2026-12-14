@@ -160,7 +160,7 @@ def windows():
             p=psutil.Process(pid)
             n=p.name().removesuffix('.exe')
             if n.casefold() in {'system','explorer','shellexperiencehost','applicationframehost','loginui','lockapp','taskmgr','searchhost','dwm','textinputhost','securityhealthsystray','windowssecurity'}:return
-            if pid==owner or n.casefold()=='magi control centre':return
+            if pid==owner or n.casefold().replace('-',' ')=='magi control centre':return
             items.append({'id':str(h),'pid':pid,'name':n,'title':win32gui.GetWindowText(h)[:80],'memory':p.memory_info().rss//1048576})
         except Exception:pass
     win32gui.EnumWindows(visit,None)
@@ -194,7 +194,7 @@ def snap(side,target):
     chord('cmd',side)
     return 'Snapped '+side+'.'
 
-def launch(name,choose=None,shortcuts=(),launch_link=None):
+def launch(name,choose=None,shortcuts=(),launch_link=None,approve=None):
     # Match Start menu links by name only. No argument strings or paths from speech.
     import win32com.client
     known={'file explorer':os.path.join(os.environ['WINDIR'],'explorer.exe'),
@@ -204,17 +204,21 @@ def launch(name,choose=None,shortcuts=(),launch_link=None):
            'power settings':'ms-settings:powersleep','startup apps':'ms-settings:startupapps',
            'storage settings':'ms-settings:storagesense','recycle bin':'shell:RecycleBinFolder'}
     name={'windows explorer':'file explorer','note pad':'notepad'}.get(name,name)
-    if name in known:os.startfile(known[name])
+    if name in known:
+        if approve:approve(name)
+        os.startfile(known[name])
     elif name in ['documents','downloads','pictures','music','videos','desktop']:
+        if approve:approve(name)
         shell=win32com.client.Dispatch('Shell.Application')
         shell.Explore('shell:'+('Personal' if name=='documents' else 'My '+name.title() if name in ('pictures','music','videos') else name.title()))
     else:
         choices=apps.candidates(name,windows(),shortcuts)
-        if not choices:raise ValueError('No matching app. Add a shortcut in My tools or try another name.')
+        if not choices:raise ValueError('No matching app. Say “Choose a program” to browse, or add a shortcut in My tools.')
         rank,app=choices[0]
         if rank<96 or (len(choices)>1 and rank<100 and rank==choices[1][0]):
             if not choose:raise ValueError('Did you mean '+app.name+'?')
             app=choose([a for _,a in choices])
+        if approve:approve(app.name)
         if app.source=='My tools':
             launch_link(app.target)
             return 'Opening '+app.name+'.'

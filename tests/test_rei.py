@@ -206,13 +206,48 @@ class Tests(unittest.TestCase):
     def test_privacy_and_permission(self):
         out=[]
         router=a.Router(lambda event,**kw:out.append((event,kw)))
-        with patch.object(brain,'read_display') as read,patch.object(win,'launch') as launch,patch.dict(os.environ,MAGI_ADMIN='1'):
+        with patch.object(brain,'read_display') as read,patch('os.startfile') as launch,patch.dict(os.environ,MAGI_ADMIN='1'):
             router.run(dict(op='ask',text='Read my screen',screen=False))
             read.assert_not_called()
             router.replies.put(dict(op='confirm',accepted=False))
-            router.run(dict(op='ask',text='Open Discord'))
+            router.run(dict(op='ask',text='Open Calculator'))
             launch.assert_not_called()
             self.assertTrue(out[-1][1].get('cancelled'))
+
+    def test_access_and_launch(self):
+        events=[]
+        router=a.Router(lambda event,**kw:events.append((event,kw)))
+        with patch.object(brain,'read_display') as see,patch.object(brain,'answer') as chat:
+            for flag,expected in [('0','standard access'),('1','running as administrator')]:
+                with patch.dict(os.environ,MAGI_ADMIN=flag):
+                    for phrase in ['Are you an administrator?', 'Do you have admin access?', 'How can I give Rei admin rights?', 'Admin status']:
+                        router.run(dict(op='ask',text=phrase,screen=True))
+                        self.assertIn(expected,events[-2][1]['message'])
+            router.run(dict(op='ask',text='Can you open apps?',screen=True))
+            self.assertIn('Apple Music',events[-2][1]['message'])
+            router.run(dict(op='ask',text='Choose a program',screen=True))
+            self.assertIn(('ui',dict(action='tool',value='chooseProgram')),events)
+            chat.assert_not_called()
+            see.assert_not_called()
+
+    def test_noisy_music_request(self):
+        events=[]
+        router=a.Router(lambda event,**kw:events.append((event,kw)))
+        music=apps.App('Apple Music','Windows',None)
+        heard='Yo, can you open up a music week?'
+        self.assertEqual(intent.plan(heard),[('open','a music week')])
+        self.assertEqual(intent.plan('Yo Rei, can u open up the Apple Music app for me?'),[('open','apple music')])
+        self.assertEqual(intent.plan("Yo, don't open Apple Music")[0][0],'ask')
+        self.assertLess(apps.score('a music week',music),96)
+        with patch.dict(os.environ,MAGI_ADMIN='1'),patch.object(apps,'installed',return_value=[music]),patch.object(win,'windows',return_value=[]),patch.object(apps,'activate',return_value='Opened Apple Music.') as activate,patch.object(brain,'answer') as chat:
+            for accepted in [False,True]:
+                router.replies.put(dict(op='choose',index=0))
+                router.replies.put(dict(op='confirm',accepted=accepted))
+                router.run(dict(op='ask',text=heard,screen=True))
+                self.assertEqual(next(m['command'] for kind,m in events if kind=='confirm'),'Open Apple Music')
+                if not accepted:activate.assert_not_called()
+            activate.assert_called_once_with(music)
+            chat.assert_not_called()
 
     def test_visual_context(self):
         import numpy as np

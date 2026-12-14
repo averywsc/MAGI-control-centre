@@ -10,6 +10,7 @@ from pathlib import Path
 
 # Friendly names, process stems and common speech recognition variants.
 GROUPS=[
+ ('apple music','applemusic','apple music windows'),
  ('google chrome','chrome','google crome','chrome browser'),
  ('microsoft edge','msedge','edge'),('mozilla firefox','firefox','fire fox'),
  ('visual studio code','vs code','v s code','vscode','code'),
@@ -39,7 +40,7 @@ def canonical(name):
     return families.get(k,k)
 
 def friendly(name):
-    return {'code':'Visual Studio Code','msedge':'Microsoft Edge','chrome':'Google Chrome',
+    return {'applemusic':'Apple Music','code':'Visual Studio Code','msedge':'Microsoft Edge','chrome':'Google Chrome',
             'winword':'Word','powerpnt':'PowerPoint','discord':'Discord','steam':'Steam',
             'slack':'Slack','spotify':'Spotify','brave':'Brave','firefox':'Firefox'}.get(name.casefold(),name)
 
@@ -59,6 +60,8 @@ def score(query,app):
     if a==b:return 100
     if canonical(q)==canonical(label):return 99
     if app.alias and canonical(q)==canonical(app.alias):return 96
+    # A noisy transcript can suggest a music player, but must never auto-launch it.
+    if canonical(label)=='applemusic' and re.fullmatch(r'(?:a|app|appl|ap ple|apple) music(?: week| weak| we| wick)?',q):return 94
     if len(a)<3:return 0
     plain=re.sub(r'\s+(?:20\d\d|x64|x86|64 bit|desktop app)$','',label)
     if canonical(plain)==canonical(q):return 96

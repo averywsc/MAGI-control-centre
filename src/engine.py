@@ -87,7 +87,6 @@ files=[]
 vectors=None
 samples={}
 available=False
-ready=threading.Event()
 epoch=0
 current=0
 limit=5000
@@ -114,7 +113,6 @@ def index(g,folders,contents):
     if g!=epoch:return
     files=items
     emit(indexing=True,count=len(items),miss=miss)
-    ready.wait()
     cap=min(limit,len(items)) if available else 0
     vecs=np.empty((cap,384),np.float32) if cap else None
     text={};last=0
@@ -171,7 +169,9 @@ def guarded(fn,*args):
         emit(workerError='Could not finish this operation. Try refreshing.')
 def serve():
     global epoch,files,vectors,samples,current
-    threading.Thread(target=lambda:(model_init(),ready.set()),daemon=True).start()
+    # Initialise native libraries before blocking on the Windows input pipe.
+    # The dashboard and Rei run independently while this worker starts up.
+    model_init()
     for line in sys.stdin:
         try:
             msg=json.loads(line);act=msg['action']

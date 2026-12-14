@@ -78,7 +78,7 @@ While background blur is active, Windows excludes the MAGI window from compatibl
 | App volume | Turn down Chrome · Set Spotify volume to 30% · Mute Edge · Unmute Discord. Use an app with an active audio session. |
 | Playback | Play music · Pause music · Resume · Stop playback · Next track · Skip track · Previous song · What song is playing? |
 | Display | Set brightness to 50% · Dim the screen · Raise brightness by 10 · Switch Windows to dark mode · Use light mode · Toggle Windows theme |
-| Apps | Open File Explorer · Open Spotify · Launch Chrome · Open Notepad · Open Calculator · Open Task Manager · Open Settings. Rei checks open windows, your My tools shortcuts, Windows apps, Start menu shortcuts and registered executable paths. It recognises aliases and asks you to pick uncertain matches. Only apps available on your PC can open. |
+| Apps | Open Apple Music · Choose a program · Open File Explorer · Open Spotify · Launch Chrome · Open Notepad · Open Calculator · Open Task Manager · Open Settings. Rei checks open windows, your My tools shortcuts, Windows apps, Start menu shortcuts and registered executable paths. It recognises aliases and asks you to pick uncertain matches. Only apps available on your PC can open. |
 | Windows locations | Open Downloads · Documents · Desktop · Pictures · Music · Videos · Recycle Bin · Startup apps · Storage settings · Power settings. Say “open” first. |
 | Files | Find travel budget · Search my files for receipts · Search my files for what I just copied · Find large files |
 | Laptop | Check battery · Show memory usage · Check CPU · Check storage · Open performance · Clear temp cache · Clear Discord cache · Free up space |
@@ -93,7 +93,13 @@ Direct commands use local rules. Unmatched questions go to Qwen. The model gener
 
 ## Administrator access
 
-**Settings → Administrator tools** opens shortcuts to Device Manager, Services and Resource Monitor. **Restart as administrator** asks for confirmation and then uses the standard Windows elevation prompt. If you approve, MAGI and its local workers run elevated until you close them. A shield in the title bar indicates this state. Open the app normally again to return to standard access. There is no automatic elevation.
+Ask **“Do you have admin access?”** or type **admin status** to check the current session. MAGI answers from the Windows access level it detected at launch. There is no separate Rei account.
+
+**Settings → Administrator tools → Ask for admin on launch** saves a preference on this PC. When enabled, MAGI requests elevation through Windows on each normal launch. Decline the prompt to continue with standard access for that session. Turn the setting off and reopen MAGI to stop requesting elevation. The setting does not change Windows security settings or start MAGI at sign-in.
+
+Say **“Choose a program”** to pick a Windows executable in the file browser. This also works for programs missing from the Start menu. If a name sounds unclear, Rei offers possible matches. An elevated launch asks you to review the selected program before it runs.
+
+**Settings → Administrator tools** opens shortcuts to Device Manager, Services and Resource Monitor. **Restart as administrator** asks for confirmation and then uses the standard Windows elevation prompt. If you approve, MAGI and its local workers run elevated until you close them. A shield in the title bar indicates this state. The launch preference defaults to off on a new installation.
 
 Only use this with a trusted copy and trusted local packages. Elevated programs, including shortcuts launched by them, can affect your whole PC. Rei asks you to review elevated launch and control requests. Voice commands use a fixed set of tools. The model cannot run arbitrary shell scripts.
 

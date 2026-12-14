@@ -68,7 +68,9 @@ function setScreen(enabled){
 $('eye').onclick=()=>setScreen(data.screen===false);
 function adminTools(){
  $('title').textContent=meta.admin?'Administrator active':'Administrator tools';
- content.innerHTML=`<p>${meta.admin?'Elevated access lasts until you quit MAGI. Open it normally to return to standard access.':'Windows will ask before restarting MAGI with administrator access. This also affects Rei and apps it starts.'}</p>
+ content.innerHTML=`<p>${meta.admin?'MAGI and Rei have administrator access until you quit. Turn off the launch prompt and reopen MAGI to return to standard access.':'Windows will ask before restarting MAGI with administrator access. This also affects Rei and apps it starts.'}</p>
+ <div class="line">Ask for admin on launch<button class="hollow" id="adminPrompt" data-do="toggleAdminPrompt" aria-pressed="${!!meta.askAdmin}">${meta.askAdmin?'On':'Off'}</button></div>
+ <div class="line">Choose a program<button class="hollow" data-do="chooseProgram">Browse</button></div>
  <div class="line">Device Manager<button class="hollow" data-do="deviceManager">Open</button></div>
  <div class="line">Windows services<button class="hollow" data-do="services">Open</button></div>
  <div class="line">Resource Monitor<button class="hollow" data-do="resourceMonitor">Open</button></div>
@@ -211,7 +213,7 @@ function uiAction(action,value){
  switch(action){
  case 'theme':switchTheme(value);break;
  case 'launch':post('launch '+value);break;
- case 'tool':if(['services','deviceManager','resourceMonitor'].includes(value))post(value);break;
+ case 'tool':if(['services','deviceManager','resourceMonitor','chooseProgram'].includes(value))post(value);break;
  case 'page':if(value in label)go(value);else openPane(value);break;
  case 'timer':
   if(typeof value==='number'){setDuration(value);toggleTimer()}

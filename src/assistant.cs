@@ -73,7 +73,7 @@ partial class PanelWindow {
             RedirectStandardInput=true,RedirectStandardOutput=true,RedirectStandardError=true,
             StandardOutputEncoding=Encoding.UTF8};
 #if !QA
-        if(elevated)info.EnvironmentVariables["MAGI_ADMIN"]="1";
+        info.EnvironmentVariables["MAGI_ADMIN"]=elevated?"1":"0";
 #endif
         info.EnvironmentVariables["MAGI_PID"]=Process.GetCurrentProcess().Id.ToString();
         var proc=new Process{StartInfo=info};
