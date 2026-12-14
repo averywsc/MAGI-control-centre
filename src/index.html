@@ -1,0 +1,103 @@
+﻿<!doctype html><html lang=en>
+<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; font-src https://magi.invalid; img-src data: https://magi.invalid;">
+<title>MAGI</title><style>/*STYLE*//*REI_STYLE*/</style>
+<body>
+<div id="shell">
+<div id="frost" aria-hidden="true"></div>
+<aside>
+<div class="wordmark"><span>MAGI</span><small>マギ</small></div>
+<nav>
+<button data-nav="home"><i data-i="home"></i>Home</button>
+<button data-nav="files"><i data-i="search"></i>Find files</button>
+<button data-nav="clean"><i data-i="broom"></i>Clean up</button>
+<button data-nav="speed"><i data-i="pulse"></i>Performance</button>
+<button data-nav="tools"><i data-i="rocket"></i>My tools</button>
+</nav>
+<div class="spacer"></div>
+<button id="mini" data-nav="files" title="Find files" aria-label="Find files"><!--MAP--></button>
+
+<div class="low">
+<button data-do="side"><i data-i="side"></i>Side panel</button>
+<button data-open="settings"><i data-i="settings"></i>Settings</button>
+</div></aside>
+<main>
+<header>
+<span id="grip" title="Drag to any corner"><svg viewBox="0 0 26 14"><path d="M3 4h20M3 10h20" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span>
+<button id="back" title="Back to home" data-nav="home"><i data-i="arrow"></i></button>
+<span id="heading"></span><span id="date"></span><div class="spacer"></div>
+<button title="Running as administrator" id="adminBadge" data-icon="shield" data-open="admin"></button><div id="zoomTools"><button title="Zoom out (Ctrl −)" data-zoom="-10" data-icon="minus"></button><button id="zoomLabel" title="Reset zoom (Ctrl 0)" data-zoom="0">100%</button><button title="Zoom in (Ctrl +)" data-zoom="10" data-icon="plus"></button></div>
+<button id="theme" title="Switch theme"><i data-i="theme"></i><span></span></button>
+<span id="battery"></span><time id="time"></time>
+<button id="sound" title="Sound"></button>
+<button data-do="full" id="full" title="Full screen (F11)"><i data-i="full"></i></button>
+<button id="pin" data-do="pin" title="Keep side panel on top"><i data-i="pin"></i></button><button id="restore" data-do="side" title="Expand"><i data-i="expand"></i></button>
+<div id="windows"><button data-do="min" title="Minimise"><i data-i="minus"></i></button><button id="max" data-do="max" title="Maximise or restore"><i data-i="square"></i></button><button data-do="close" title="Close"><i data-i="x"></i></button></div>
+</header>
+<div id="scroll">
+<div id="scene">
+<h1 id="hello"></h1>
+<form id="searchform">
+<i data-i="search"></i><input id="q" aria-label="Search this laptop" maxlength="180" autocomplete="off" spellcheck="false" placeholder="Search your files…"><kbd>Ctrl K</kbd><button type="button" title="Clear" id="clear" hidden><i data-i="x"></i></button>
+</form>
+</div>
+<section id="home">
+<div class="sectiontitle"><h2>Quick actions</h2></div>
+<div class="actions" id="quick"></div>
+<div class="sectiontitle"><h2>Your laptop</h2><button class="textlink" data-nav="speed">View details <i data-i="arrow"></i></button></div>
+<div id="meters"></div>
+<div id="advice" hidden></div><div id="sideTools"><button class="hollow" data-nav="tools"><i data-i="rocket"></i>My tools</button><button class="hollow" data-open="settings"><i data-i="settings"></i>Settings</button></div>
+</section>
+<section id="files" hidden>
+<div class="row filters"><select id="kind" aria-label="File type"><option value="all">All files</option><option value="docs">Documents</option><option value="images">Pictures</option><option value="media">Video & audio</option></select>
+<select id="sort" aria-label="Sort results"><option value="best">Best match</option><option value="date">Newest first</option><option value="size">Largest first</option></select>
+<div class="spacer"></div>
+<button id="refresh" title="Refresh folders" class="hollow"><i data-i="reset"></i></button>
+<button data-open="folders" class="hollow"><i data-i="folder"></i>Folders</button></div>
+<div class="sectiontitle"><h2 id="resultTitle">Recent files</h2><small id="info"></small></div>
+<div id="results"></div>
+</section>
+<section id="clean" hidden>
+<div class="feature"><i data-i="broom"></i><div><h2 id="spaceCheck">Looking for temporary files</h2><p id="scanText"></p></div><button class="solid" id="scanBtn">Scan again</button></div>
+<label class="line recent"><input id="recent" type="checkbox"> Include recent app cache</label><div id="cacheTools" hidden><input id="appFilter" type="search" placeholder="Filter apps…" aria-label="Filter app cache"><button id="selectShown" class="hollow">Select visible</button></div><div id="caches"></div>
+<div class="line selection"><small id="sum"></small><button id="remove" class="solid" disabled>Move to Recycle Bin</button></div>
+<p class="hint">Close selected apps first. Empty the Recycle Bin to free space. Sign-ins and documents stay untouched.</p>
+<div class="sectiontitle"><h2>Other options</h2></div><div id="cleanActions" class="actions"></div>
+</section>
+<section id="speed" hidden>
+<div class="sectiontitle"><h2>Current usage</h2></div><div id="performance"></div>
+<div class="actions" id="performanceActions"></div>
+<div class="sectiontitle"><h2>Apps using memory</h2><button class="hollow" data-do="taskmgr">Task Manager <i data-i="link"></i></button></div>
+<div id="processes"></div><p class="hint">These estimates include memory shared between apps.</p>
+</section>
+<section id="tools" hidden>
+<div class="sectiontitle"><h2>Shortcuts</h2><button class="hollow" data-open="shortcuts"><i data-i="edit"></i>Edit</button></div>
+<div id="apps" class="actions"></div>
+<div class="sectiontitle"><h2>Tasks &amp; timer</h2></div>
+<div class="actions" id="personal"></div>
+<div class="sectiontitle"><h2>Notes</h2><span id="saved"></span><button class="textlink" data-open="notes" title="Expand notes"><i data-i="expand"></i></button></div>
+<textarea id="note" aria-label="Notes" placeholder="Write a note…" maxlength="50000"></textarea>
+</section>
+</div>
+<!--REI--></main>
+<div id="resize"></div>
+<div id="alert" hidden><span>Time’s up</span><button class="solid" id="ack">Reset timer</button></div>
+</div>
+<dialog id="modal"><div class="line"><h2 id="title"></h2><button id="exit" title="Close"><i data-i="x"></i></button></div><div id="content"></div></dialog>
+<div id="toast" role="status"></div>
+<div id="warning" hidden><span></span><button class="textlink"></button><button title="Dismiss" data-icon="x"></button></div>
+<div id="vote" hidden aria-live="polite">
+<div id="panel"><div class="votehead"><b>審議中</b><span>MAGI</span><button title="Hide" data-icon="x"></button></div>
+<svg viewBox="0 0 480 285" id="cores">
+<defs><pattern id="mesh" patternUnits="userSpaceOnUse" width="30" height="52"><path d="M0 9 15 0 30 9V26L15 35 0 26ZM15 35V52" stroke="#df753324" stroke-width="1" fill="none"/></pattern></defs>
+<path fill="url(#mesh)" d="M0 0H480V285H0Z"/>
+<g stroke="currentColor" fill="none" stroke-width="2"><path d="M145 112 171 86H309L335 112M150 117 178 89H302L330 117M230 238H250M230 245H250M240 0V16M5 180H35M445 180H475"/>
+<path d="M240 108 284 177H196Z"/><path fill="currentColor" d="M240 118 249 133H231Z"/></g>
+<g id="core2" transform="translate(240 58)"><path d="M-83 -20 -62 -42H62L83 -20V20L62 42H-62L-83 20Z"/><text>BALTHASAR · 2</text><text y="22">確認</text></g>
+<g id="core3" transform="translate(128 211)"><path d="M-93 -65 -68 -90H-3L93 10V34L68 59H-68L-93 34Z"/><text x="-12">CASPER · 3</text><text x="-12" y="23">結果</text></g>
+<g id="core1" transform="translate(352 211)"><path d="M93 -65 68 -90H3L-93 10V34L-68 59H68L93 34Z"/><text x="12">MELCHIOR · 1</text><text x="12" y="23">指令</text></g>
+<text x="240" y="164" id="centreName">MAGI</text></svg>
+<div class="votefoot"><span id="voteLabel"></span><b id="verdict"></b></div></div></div>
+<div id="pill"><div id="wave"></div><button id="pillText" title="Open MAGI"></button><button id="pillExit" title="Stop" data-icon="x"></button></div>
+<script>/*SCRIPT*/
+/*REI_SCRIPT*/</script></body></html>
+

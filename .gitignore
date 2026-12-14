@@ -1,0 +1,9 @@
+.build/
+dist/
+__pycache__/
+*.pyc
+*.user
+.vs/
+.venv/
+*.log
+Thumbs.db

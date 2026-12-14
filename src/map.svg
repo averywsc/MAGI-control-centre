@@ -1,0 +1,24 @@
+<svg id="map" viewBox="0 0 240 124" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+  <linearGradient id="wash" x1="0" y1="0" x2="0" y2="1">
+   <stop stop-color="currentColor" stop-opacity=".2"/><stop offset="1" stop-color="currentColor" stop-opacity=".02"/>
+  </linearGradient>
+  <path id="centre" d="M98 13h44l12 12v12l-12 12H98L86 37V25Z"/>
+  <path id="lobe" d="M53 50H79L107 89V100L97 110H52L39 97V64Z"/>
+  <g id="trace" stroke="currentColor">
+    <path d="M1 30h42l12-12h37M18 35h27l12-12h27M36 40h11l12-12h25M0 75h35M8 80h27M21 85h14M7 111h15l14-14M15 116h9l15-15M69 116v7M74 116v7M79 116v7"/>
+    <circle cx="17" cy="35" r="1.4"/><circle cx="5" cy="111" r="1.4"/><circle cx="34" cy="40" r="1.4"/>
+  </g>
+ </defs>
+ <g opacity=".35"><use href="#trace"/><use href="#trace" transform="translate(240) scale(-1 1)"/></g>
+ <g stroke="currentColor" stroke-width="1.25" fill="url(#wash)">
+   <use href="#centre"/><use href="#lobe"/><use href="#lobe" transform="translate(240) scale(-1 1)"/>
+ </g>
+ <g stroke="currentColor" opacity=".8">
+   <path d="M117 1v12m6 0V1M120 49v10M112 90l8-5 8 5M112 94l8-5 8 5M102 18h36M57 105h34m58 0h34M49 63l8-8h19m88 0h19l8 8"/>
+ </g>
+ <text x="120" y="78" text-anchor="middle" fill="currentColor" font-family="Newsreader,serif" font-size="14" font-weight="650" letter-spacing="-.6">MAGI</text>
+ <g fill="currentColor">
+   <circle cx="120" cy="33" r="2.5"/><circle cx="68" cy="82" r="2.5"/><circle cx="172" cy="82" r="2.5"/>
+ </g>
+</svg>
